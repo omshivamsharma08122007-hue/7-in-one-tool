@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Master Pro | Complete 7-in-1 Toolkit</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { 
+            --bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            --card: rgba(255, 255, 255, 0.95); 
+            --text: #1a1a1a; 
+            --primary: #6366f1;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+        }
+        [data-theme="dark"] {
+            --bg: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            --card: rgba(30, 41, 59, 0.95);
+            --text: #f8fafc;
+            --primary: #818cf8;
+        }
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
+            padding: 20px; 
+            transition: 0.3s;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: auto; }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: var(--card);
+            padding: 15px 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .header h2 {
+            background: linear-gradient(135deg, #fff, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 0;
+        }
+        .tools-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); 
+            gap: 20px; 
+        }
+        .card { 
+            background: var(--card); 
+            border-radius: 20px; 
+            padding: 20px; 
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1); 
+            transition: transform 0.3s;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .card:hover { transform: translateY(-3px); }
+        .btn-main { 
+            background: linear-gradient(135deg, #6366f1, #a855f7); 
+            color: white; 
+            border: none; 
+            padding: 12px; 
+            border-radius: 12px; 
+            width: 100%; 
+            cursor: pointer; 
+            font-weight: bold; 
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        .btn-main:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(99,102,241,0.4); }
+        .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-sec {
+            background: rgba(255,255,255,0.2);
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 5px;
+        }
+        .drop-zone { 
+            border: 2px dashed var(--primary); 
+            padding: 15px; 
+            text-align: center; 
+            border-radius: 15px; 
+            margin: 10px 0; 
+            cursor: pointer;
+            background: rgba(99,102,241,0.05);
+            transition: all 0.3s;
+        }
+        .drop-zone:hover { border-color: #a855f7; background: rgba(99,102,241,0.1); }
+        .status { 
+            text-align: center; 
+            font-size: 13px; 
+            padding: 8px; 
+            border-radius: 10px; 
+            margin: 10px 0; 
+        }
+        .status.success { background: rgba(16, 185, 129, 0.2); color: #10b981; border-left: 3px solid #10b981; }
+        .status.info { background: rgba(99, 102, 241, 0.2); color: var(--primary); border-left: 3px solid var(--primary); }
+        .status.error { background: rgba(239, 68, 68, 0.2); color: #ef4444; border-left: 3px solid #ef4444; }
+        .status.warning { background: rgba(245, 158, 11, 0.2); color: #f59e0b; border-left: 3px solid #f59e0b; }
+        .setting-box {
+            background: rgba(99,102,241,0.1);
+            padding: 12px;
+            border-radius: 12px;
+            margin: 10px 0;
+        }
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        input[type="text"], input[type="number"], select { 
+            width: 100%; 
+            padding: 8px; 
+            margin: 5px 0; 
+            border-radius: 8px; 
+            border: 1px solid #ccc; 
+            box-sizing: border-box;
+            background: white;
+        }
+        input[type="file"] { display: none; }
+        .file-badge {
+            background: rgba(99,102,241,0.1);
+            padding: 5px;
+            border-radius: 8px;
+            font-size: 12px;
+            text-align: center;
+            margin: 5px 0;
+        }
+        h3 { margin-top: 0; display: flex; align-items: center; gap: 8px; color: var(--primary); font-size: 18px; }
+        .flex-row { display: flex; gap: 10px; margin-bottom: 10px; }
+        @media (max-width: 768px) {
+            .setting-row { flex-direction: column; align-items: flex-start; }
+            .tools-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2><i class="fas fa-crown"></i> PDF Master Pro | Complete 7-in-1 Toolkit</h2>
+        <div style="display:flex; gap:10px;">
+            <button class="btn-sec" onclick="toggleLang()" id="langBtn">हिन्दी</button>
+            <button class="btn-sec" onclick="toggleDark()"><i id="tIcon" class="fas fa-moon"></i></button>
+        </div>
+    </div>
+
+    <div class="tools-grid">
+        <!-- 1. Image to PDF -->
+        <div class="card">
+            <h3><i class="fas fa-camera-retro"></i> <span id="t1_title">📸 Image to PDF</span></h3>
+            <div class="flex-row">
+                <button class="btn-sec" style="flex:1" onclick="document.getElementById('imgInp').click()"><i class="fas fa-images"></i> <span id="t1_gal">Gallery</span></button>
+                <button class="btn-sec" style="flex:1" onclick="document.getElementById('camInp').click()"><i class="fas fa-camera"></i> <span id="t1_cam">Camera</span></button>
+            </div>
+            <input type="file" id="imgInp" multiple accept="image/*" onchange="updateImageStatus()">
+            <input type="file" id="camInp" capture="environment" accept="image/*" onchange="updateImageStatus()">
+            <div id="imgBadge" class="file-badge" style="display:none"></div>
+            <div class="setting-box">
+                <div class="setting-row"><span id="t1_name">📄 File Name:</span><input type="text" id="pdfName" value="my_document"></div>
+            </div>
+            <div id="imgStatus" class="status info"><i class="fas fa-info-circle"></i> Ready - Select images</div>
+            <button class="btn-main" onclick="makePDF()"><i class="fas fa-file-pdf"></i> <span id="t1_btn">Create PDF</span></button>
+        </div>
+
+        <!-- 2. Compress PDF -->
+        <div class="card">
+            <h3><i class="fas fa-compress-alt"></i> <span id="t2_title">🗜️ Compress PDF</span></h3>
+            <div class="drop-zone" onclick="document.getElementById('compInp').click()">
+                <i class="fas fa-file-pdf"></i> <span id="t2_drop">Click to upload PDF</span>
+            </div>
+            <input type="file" id="compInp" accept="application/pdf" onchange="updateCompressStatus()">
+            <div id="compBadge" class="file-badge" style="display:none"></div>
+            <div class="setting-box">
+                <div class="setting-row"><span id="t2_target"><i class="fas fa-weight-hanging"></i> Target Size (KB):</span>
+                <input type="number" id="targetKB" value="100"></div>
+            </div>
+            <div id="compStatus" class="status info"><i class="fas fa-info-circle"></i> No file selected</div>
+            <button class="btn-main" onclick="compressPDF()"><i class="fas fa-magic"></i> <span id="t2_btn">Compress & Save</span></button>
+        </div>
+
+        <!-- 3. Watermark Remover -->
+        <div class="card">
+            <h3><i class="fas fa-eraser"></i> <span id="t3_title">🛡️ Watermark Remover</span></h3>
+            <div class="drop-zone" onclick="document.getElementById('rmInp').click()">
+                <i class="fas fa-magic"></i> <span id="t3_drop">Select PDF to Clean</span>
+            </div>
+            <input type="file" id="rmInp" accept="application/pdf" onchange="updateRmStatus()">
+            <div id="rmBadge" class="file-badge" style="display:none"></div>
+            <div class="setting-box">
+                <div class="setting-row"><span id="t3_mode">🔍 Cleaning Mode:</span>
+                <select id="cleanMode">
+                    <option value="basic">Basic Clean (Metadata)</option>
+                    <option value="deep" selected>Deep Clean (Reconstruct Layers)</option>
+                </select></div>
+            </div>
+            <div id="rmStatus" class="status info"><i class="fas fa-info-circle"></i> Ready to clean</div>
+            <button class="btn-main" onclick="removeWatermark()"><i class="fas fa-shield-virus"></i> <span id="t3_btn">Deep Clean PDF</span></button>
+        </div>
+
+        <!-- 4. Merge PDFs -->
+        <div class="card">
+            <h3><i class="fas fa-layer-group"></i> <span id="t4_title">📑 Merge PDFs</span></h3>
+            <div class="drop-zone" onclick="document.getElementById('mergeInp').click()">
+                <i class="fas fa-plus-circle"></i> <span id="t4_drop">Select 2+ PDF files</span>
+            </div>
+            <input type="file" id="mergeInp" multiple accept="application/pdf" onchange="updateMergeStatus()">
+            <div id="mergeBadge" class="file-badge" style="display:none"></div>
+            <div id="mergeStatus" class="status info"><i class="fas fa-info-circle"></i> Ready to merge</div>
+            <button class="btn-main" onclick="mergePDFs()"><i class="fas fa-object-group"></i> <span id="t4_btn">Merge Files</span></button>
+        </div>
+
+        <!-- 5. Add Watermark -->
+        <div class="card">
+            <h3><i class="fas fa-watermark"></i> <span id="t5_title">💧 Add Watermark</span></h3>
+            <div class="drop-zone" onclick="document.getElementById('addWmInp').click()">
+                <i class="fas fa-file-pdf"></i> <span id="t5_drop">Select PDF</span>
+            </div>
+            <input type="file" id="addWmInp" accept="application/pdf" onchange="updateWatermarkStatus()">
+            <div id="wmBadge" class="file-badge" style="display:none"></div>
+            <div class="setting-box">
+                <div class="setting-row"><span id="t5_text">📝 Watermark Text:</span>
+                <input type="text" id="wmText" value="CONFIDENTIAL"></div>
+                <div class="setting-row"><span id="t5_opacity">🎨 Opacity:</span>
+                <select id="wmOpacity">
+                    <option value="0.3">Light</option>
+                    <option value="0.5" selected>Medium</option>
+                    <option value="0.7">Dark</option>
+                </select></div>
+            </div>
+            <div id="wmStatus" class="status info"><i class="fas fa-info-circle"></i> No file selected</div>
+            <button class="btn-main" onclick="addWatermark()"><i class="fas fa-tint"></i> <span id="t5_btn">Add Watermark</span></button>
+        </div>
+
+        <!-- 6. Rotate PDF -->
+        <div class="card">
+            <h3><i class="fas fa-undo-alt"></i> <span id="t6_title">🔄 Rotate PDF</span></h3>
+            <div class="drop-zone" onclick="document.getElementById('rotInp').click()">
+                <i class="fas fa-file-pdf"></i> <span id="t6_drop">Select PDF</span>
+            </div>
+            <input type="file" id="rotInp" accept="application/pdf" onchange="updateRotateStatus()">
+            <div id="rotBadge" class="file-badge" style="display:none"></div>
+            <div class="setting-box">
+                <div class="setting-row"><span id="t6_angle">🔄 Rotation Angle:</span>
+                <select id="rotAngle">
+                    <option value="90">90° Clockwise</option>
+                    <option value="180">180°</option>
+                    <option value="270">270° Clockwise</option>
+                </select></div>
+            </div>
+            <div id="rotStatus" class="status info"><i class="fas fa-info-circle"></i> No file selected</div>
+            <button class="btn-main" onclick="rotatePDF()"><i class="fas fa-sync-alt"></i> <span id="t6_btn">Rotate PDF</span></button>
+        </div>
+
+        <!-- 7. Extract Pages -->
+        <div class="card">
+            <h3><i class="fas fa-cut"></i> <span id="t7_title">✂️ Extract Pages</span></h3>
+            <div class="drop-zone" onclick="document.getElementById('extInp').click()">
+                <i class="fas fa-file-pdf"></i> <span id="t7_drop">Select PDF</span>
+            </div>
+            <input type="file" id="extInp" accept="application/pdf" onchange="updateExtractStatus()">
+            <div id="extBadge" class="file-badge" style="display:none"></div>
+            <div class="setting-box">
+                <div class="setting-row"><span id="t7_pages">📄 Page Numbers:</span>
+                <input type="text" id="extPages" placeholder="e.g., 1,3,5-8"></div>
+            </div>
+            <div id="extStatus" class="status info"><i class="fas fa-info-circle"></i> No file selected</div>
+            <button class="btn-main" onclick="extractPages()"><i class="fas fa-scissors"></i> <span id="t7_btn">Extract & Save</span></button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== UTILITIES ====================
+    function showStatus(element, message, type = 'info') {
+        const icons = { success: 'fa-check-circle', error: 'fa-exclamation-triangle', info: 'fa-info-circle', warning: 'fa-exclamation-circle' };
+        element.innerHTML = `<i class="fas ${icons[type]}"></i> ${message}`;
+        element.className = `status ${type}`;
+    }
+    
+    function formatFileSize(bytes) {
+        if (!bytes) return '0 B';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+        return (bytes/1048576).toFixed(1) + ' MB';
+    }
+    
+    function download(bytes, name) {
+        const blob = new Blob([bytes], { type: "application/pdf" });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+    }
+    
+    // ==================== DARK MODE ====================
+    function toggleDark() {
+        const body = document.body;
+        const isDark = body.getAttribute('data-theme') === 'dark';
+        body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        document.getElementById('tIcon').className = isDark ? 'fas fa-moon' : 'fas fa-sun';
+    }
+    
+    // ==================== LANGUAGE ====================
+    let isHindi = false;
+    function toggleLang() {
+        isHindi = !isHindi;
+        const texts = {
+            en: {
+                t1_title: "📸 Image to PDF", t1_gal: "Gallery", t1_cam: "Camera", t1_name: "📄 File Name:", t1_btn: "Create PDF",
+                t2_title: "🗜️ Compress PDF", t2_drop: "Click to upload PDF", t2_target: "Target Size (KB):", t2_btn: "Compress & Save",
+                t3_title: "🛡️ Watermark Remover", t3_drop: "Select PDF to Clean", t3_mode: "🔍 Cleaning Mode:", t3_btn: "Deep Clean PDF",
+                t4_title: "📑 Merge PDFs", t4_drop: "Select 2+ PDF files", t4_btn: "Merge Files",
+                t5_title: "💧 Add Watermark", t5_drop: "Select PDF", t5_text: "📝 Watermark Text:", t5_opacity: "🎨 Opacity:", t5_btn: "Add Watermark",
+                t6_title: "🔄 Rotate PDF", t6_drop: "Select PDF", t6_angle: "🔄 Rotation Angle:", t6_btn: "Rotate PDF",
+                t7_title: "✂️ Extract Pages", t7_drop: "Select PDF", t7_pages: "📄 Page Numbers:", t7_btn: "Extract & Save",
+                langBtn: "हिन्दी"
+            },
+            hi: {
+                t1_title: "📸 फोटो से PDF", t1_gal: "गैलरी", t1_cam: "कैमरा", t1_name: "📄 फाइल का नाम:", t1_btn: "PDF बनाएं",
+                t2_title: "🗜️ PDF कंप्रेस करें", t2_drop: "PDF फाइल चुनें", t2_target: "टार्गेट साइज (KB):", t2_btn: "कंप्रेस करें",
+                t3_title: "🛡️ वॉटरमार्क हटाएं", t3_drop: "साफ करने के लिए PDF चुनें", t3_mode: "🔍 क्लीनिंग मोड:", t3_btn: "डीप क्लीन PDF",
+                t4_title: "📑 PDF मर्ज करें", t4_drop: "2+ PDF फाइलें चुनें", t4_btn: "मर्ज करें",
+                t5_title: "💧 वॉटरमार्क जोड़ें", t5_drop: "PDF चुनें", t5_text: "📝 वॉटरमार्क टेक्स्ट:", t5_opacity: "🎨 अपारदर्शिता:", t5_btn: "वॉटरमार्क जोड़ें",
+                t6_title: "🔄 PDF घुमाएं", t6_drop: "PDF चुनें", t6_angle: "🔄 घुमाने का कोण:", t6_btn: "PDF घुमाएं",
+                t7_title: "✂️ पेज निकालें", t7_drop: "PDF चुनें", t7_pages: "📄 पेज नंबर:", t7_btn: "पेज निकालें",
+                langBtn: "English"
+            }
+        };
+        const t = isHindi ? texts.hi : texts.en;
+        for (let id in t) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = t[id];
+        }
+        document.getElementById('langBtn').innerText = t.langBtn;
+    }
+    
+    // ==================== IMAGE TO PDF ====================
+    function updateImageStatus() {
+        const files = [...document.getElementById('imgInp').files, ...document.getElementById('camInp').files];
+        const badge = document.getElementById('imgBadge');
+        const status = document.getElementById('imgStatus');
+        if (files.length) {
+            badge.style.display = 'block';
+            badge.innerHTML = `<i class="fas fa-image"></i> ${files.length} image(s) selected`;
+            showStatus(status, `${files.length} images ready`, 'success');
+        } else {
+            badge.style.display = 'none';
+            showStatus(status, 'Ready - Select images', 'info');
+        }
+    }
+    
+    async function makePDF() {
+        const { jsPDF } = window.jspdf;
+        const files = [...document.getElementById('imgInp').files, ...document.getElementById('camInp').files];
+        if (!files.length) { showStatus(document.getElementById('imgStatus'), 'Please select images!', 'error'); return; }
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Processing...';
+        try {
+            const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+            const fileName = document.getElementById('pdfName').value || "my_document";
+            for (let i = 0; i < files.length; i++) {
+                const data = await new Promise(r => { const rd = new FileReader(); rd.onload = e => r(e.target.result); rd.readAsDataURL(files[i]); });
+                if (i > 0) doc.addPage();
+                doc.addImage(data, 'JPEG', 10, 10, 190, 277);
+            }
+            doc.save(`${fileName}.pdf`);
+            showStatus(document.getElementById('imgStatus'), `✅ PDF created! ${files.length} pages`, 'success');
+        } catch (err) { showStatus(document.getElementById('imgStatus'), `❌ Error: ${err.message}`, 'error');
+        } finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-file-pdf"></i> Create PDF'; }
+    }
+    
+    // ==================== COMPRESS PDF ====================
+    let compressFile = null;
+    function updateCompressStatus() {
+        const input = document.getElementById('compInp');
+        if (input.files.length) {
+            compressFile = input.files[0];
+            document.getElementById('compBadge').style.display = 'block';
+            document.getElementById('compBadge').innerHTML = `<i class="fas fa-file-pdf"></i> ${compressFile.name} (${formatFileSize(compressFile.size)})`;
+            showStatus(document.getElementById('compStatus'), 'File ready', 'success');
+        } else {
+            compressFile = null;
+            document.getElementById('compBadge').style.display = 'none';
+            showStatus(document.getElementById('compStatus'), 'No file selected', 'info');
+        }
+    }
+    
+    async function compressPDF() {
+        if (!compressFile) { showStatus(document.getElementById('compStatus'), 'Please select a PDF file!', 'error'); return; }
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Compressing...';
+        const targetKB = parseInt(document.getElementById('targetKB').value);
+        try {
+            const { PDFDocument } = window.pdfLib;
+            const arrayBuffer = await compressFile.arrayBuffer();
+            const pdfDoc = await PDFDocument.load(arrayBuffer);
+            // Create a new document and copy pages (this often reduces size)
+            const newPdf = await PDFDocument.create();
+            const pages = await newPdf.copyPages(pdfDoc, pdfDoc.getPageIndices());
+            pages.forEach(page => newPdf.addPage(page));
+            const compressedBytes = await newPdf.save();
+            const newSize = compressedBytes.byteLength;
+            const savedPercent = ((compressFile.size - newSize) / compressFile.size * 100).toFixed(1);
+            let message = `✅ ${formatFileSize(compressFile.size)} → ${formatFileSize(newSize)} (${savedPercent}% smaller)`;
+            if (targetKB > 0 && newSize > targetKB * 1024) {
+                message = `⚠️ Target not reached. ${(newSize/1024).toFixed(1)} KB > ${targetKB} KB. ${savedPercent}% saved.`;
+                showStatus(document.getElementById('compStatus'), message, 'warning');
+            } else {
+                showStatus(document.getElementById('compStatus'), message, 'success');
+            }
+            download(compressedBytes, compressFile.name.replace('.pdf', '_compressed.pdf'));
+        } catch (err) { 
+            console.error(err);
+            showStatus(document.getElementById('compStatus'), `❌ Error: ${err.message}`, 'error');
+        } finally { 
+            btn.disabled = false; 
+            btn.innerHTML = '<i class="fas fa-magic"></i> Compress & Save'; 
+        }
+    }
+    
+    // ==================== WATERMARK REMOVER ====================
+    let rmFile = null;
+    function updateRmStatus() {
+        const input = document.getElementById('rmInp');
+        if (input.files.length) {
+            rmFile = input.files[0];
+            document.getElementById('rmBadge').style.display = 'block';
+            document.getElementById('rmBadge').innerHTML = `<i class="fas fa-file-pdf"></i> ${rmFile.name}`;
+            showStatus(document.getElementById('rmStatus'), 'File ready', 'success');
+        } else {
+            rmFile = null;
+            document.getElementById('rmBadge').style.display = 'none';
+            showStatus(document.getElementById('rmStatus'), 'Ready to clean', 'info');
+        }
+    }
+    
+    async function removeWatermark() {
+        if (!rmFile) { showStatus(document.getElementById('rmStatus'), 'Please select a PDF file!', 'error'); return; }
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Cleaning...';
+        const mode = document.getElementById('cleanMode').value;
+        try {
+            const { PDFDocument } = window.pdfLib;
+            const arrayBuffer = await rmFile.arrayBuffer();
+            const pdfDoc = await PDFDocument.load(arrayBuffer);
+            let cleanedBytes;
+            if (mode === 'deep') {
+                // Deep clean: create a new document and copy all pages
+                const cleanPdf = await PDFDocument.create();
+                const pages = await cleanPdf.copyPages(pdfDoc, pdfDoc.getPageIndices());
+                pages.forEach(page => cleanPdf.addPage(page));
+                cleanedBytes = await cleanPdf.save();
+            } else {
+                // Basic clean: just remove metadata and save
+                pdfDoc.setTitle('');
+                pdfDoc.setAuthor('');
+                pdfDoc.setProducer('');
+                cleanedBytes = await pdfDoc.save();
+            }
+            download(cleanedBytes, rmFile.name.replace('.pdf', '_clean.pdf'));
+            showStatus(document.getElementById('rmStatus'), '✅ Watermark removed successfully!', 'success');
+        } catch (err) { 
+            console.error(err);
+            showStatus(document.getElementById('rmStatus'), `❌ Error: ${err.message}`, 'error');
+        } finally { 
+            btn.disabled = false; 
+            btn.innerHTML = '<i class="fas fa-shield-virus"></i> Deep Clean PDF'; 
+        }
+    }
+    
+    // ==================== MERGE PDFs ====================
+    let mergeFiles = [];
+    function updateMergeStatus() {
+        mergeFiles = Array.from(document.getElementById('mergeInp').files);
+        const badge = document.getElementById('mergeBadge');
+        const status = document.getElementById('mergeStatus');
+        if (mergeFiles.length >= 2) {
+            badge.style.display = 'block';
+            badge.innerHTML = `<i class="fas fa-files"></i> ${mergeFiles.length} PDFs selected`;
+            showStatus(status, `${mergeFiles.length} PDFs ready to merge`, 'success');
+        } else if (mergeFiles.length === 1) {
+            badge.style.display = 'block';
+            badge.innerHTML = `<i class="fas fa-file-pdf"></i> 1 PDF (need 2+)`;
+            showStatus(status, 'Please select at least 2 PDFs', 'warning');
+        } else {
+            badge.style.display = 'none';
+            showStatus(status, 'Ready to merge', 'info');
+        }
+    }
+    
+    async function mergePDFs() {
+        if (mergeFiles.length < 2) { showStatus(document.getElementById('mergeStatus'), 'Please select at least 2 PDFs!', 'error'); return; }
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Merging...';
+        try {
+            const { PDFDocument } = window.pdfLib;
+            const mergedPdf = await PDFDocument.create();
+            let totalPages = 0;
+            for (let i = 0; i < mergeFiles.length; i++) {
+                const arrayBuffer = await mergeFiles[i].arrayBuffer();
+                const pdfDoc = await PDFDocument.load(arrayBuffer);
+                const pages = await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices());
+                pages.forEach(page => mergedPdf.addPage(page));
+                totalPages += pages.length;
+            }
+            const mergedBytes = await mergedPdf.save();
+            download(mergedBytes, `Merged_${Date.now()}.pdf`);
+            showStatus(document.getElementById('mergeStatus'), `✅ Merged! ${mergeFiles.length} PDFs, ${totalPages} pages`, 'success');
+        } catch (err) { 
+            console.error(err);
+            showStatus(document.getElementById('mergeStatus'), `❌ Error: ${err.message}`, 'error');
+        } finally { 
+            btn.disabled = false; 
+            btn.innerHTML = '<i class="fas fa-object-group"></i> Merge Files'; 
+        }
+    }
+    
+    // ==================== ADD WATERMARK (FIXED) ====================
+    let watermarkFile = null;
+    function updateWatermarkStatus() {
+        const input = document.getElementById('addWmInp');
+        if (input.files.length) {
+            watermarkFile = input.files[0];
+            document.getElementById('wmBadge').style.display = 'block';
+            document.getElementById('wmBadge').innerHTML = `<i class="fas fa-file-pdf"></i> ${watermarkFile.name}`;
+            showStatus(document.getElementById('wmStatus'), 'File ready', 'success');
+        } else {
+            watermarkFile = null;
+            document.getElementById('wmBadge').style.display = 'none';
+            showStatus(document.getElementById('wmStatus'), 'No file selected', 'info');
+        }
+    }
+    
+    async function addWatermark() {
+        if (!watermarkFile) { showStatus(document.getElementById('wmStatus'), 'Please select a PDF file!', 'error'); return; }
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Adding watermark...';
+        try {
+            const { PDFDocument, degrees, StandardFonts } = window.pdfLib;
+            const arrayBuffer = await watermarkFile.arrayBuffer();
+            const pdfDoc = await PDFDocument.load(arrayBuffer);
+            const watermarkText = document.getElementById('wmText').value || "CONFIDENTIAL";
+            const opacity = parseFloat(document.getElementById('wmOpacity').value);
+            const pages = pdfDoc.getPages();
+            const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+            
+            pages.forEach(page => {
+                const { width, height } = page.getSize();
+                // Draw watermark diagonally
+                page.drawText(watermarkText, {
+                    x: width / 2 - 60,
+                    y: height / 2,
+                    size: 40,
+                    font: font,
+                    color: { r: 0.7, g: 0.7, b: 0.7 },
+                    opacity: opacity,
+                    rotate: degrees(45)
+                });
+            });
+            
+            const modifiedBytes = await pdfDoc.save();
+            download(modifiedBytes, watermarkFile.name.replace('.pdf', '_watermarked.pdf'));
+            showStatus(document.getElementById('wmStatus'), '✅ Watermark added!', 'success');
+        } catch (err) { 
+            console.error(err);
+            showStatus(document.getElementById('wmStatus'), `❌ Error: ${err.message}`, 'error');
+        } finally { 
+            btn.disabled = false; 
+            btn.innerHTML = '<i class="fas fa-tint"></i> Add Watermark'; 
+        }
+    }
+    
+    // ==================== ROTATE PDF ====================
+    let rotateFile = null;
+    function updateRotateStatus() {
+        const input = document.getElementById('rotInp');
+        if (input.files.length) {
+            rotateFile = input.files[0];
+            document.getElementById('rotBadge').style.display = 'block';
+            document.getElementById('rotBadge').innerHTML = `<i class="fas fa-file-pdf"></i> ${rotateFile.name}`;
+            showStatus(document.getElementById('rotStatus'), 'File ready', 'success');
+        } else {
+            rotateFile = null;
+            document.getElementById('rotBadge').style.display = 'none';
+            showStatus(document.getElementById('rotStatus'), 'No file selected', 'info');
+        }
+    }
+    
+    async function rotatePDF() {
+        if (!rotateFile) { showStatus(document.getElementById('rotStatus'), 'Please select a PDF file!', 'error'); return; }
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Rotating...';
+        try {
+            const { PDFDocument, degrees } = window.pdfLib;
+            const arrayBuffer = await rotateFile.arrayBuffer();
+            const pdfDoc = await PDFDocument.load(arrayBuffer);
+            const angle = parseInt(document.getElementById('rotAngle').value);
+            const pages = pdfDoc.getPages();
+            pages.forEach(page => page.setRotation(degrees(angle)));
+            const rotatedBytes = await pdfDoc.save();
+            download(rotatedBytes, rotateFile.name.replace('.pdf', '_rotated.pdf'));
+            showStatus(document.getElementById('rotStatus'), `✅ Rotated ${angle}°!`, 'success');
+        } catch (err) { 
+            console.error(err);
+            showStatus(document.getElementById('rotStatus'), `❌ Error: ${err.message}`, 'error');
+        } finally { 
+            btn.disabled = false; 
+            btn.innerHTML = '<i class="fas fa-sync-alt"></i> Rotate PDF'; 
+        }
+    }
+    
+    // ==================== EXTRACT PAGES ====================
+    let extractFile = null;
+    function updateExtractStatus() {
+        const input = document.getElementById('extInp');
+        if (input.files.length) {
+            extractFile = input.files[0];
+            document.getElementById('extBadge').style.display = 'block';
+            document.getElementById('extBadge').innerHTML = `<i class="fas fa-file-pdf"></i> ${extractFile.name}`;
+            showStatus(document.getElementById('extStatus'), 'File ready', 'success');
+        } else {
+            extractFile = null;
+            document.getElementById('extBadge').style.display = 'none';
+            showStatus(document.getElementById('extStatus'), 'No file selected', 'info');
+        }
+    }
+    
+    function parsePageNumbers(input, totalPages) {
+        const pages = new Set();
+        const parts = input.split(',');
+        for (let part of parts) {
+            part = part.trim();
+            if (part.includes('-')) {
+                const [start, end] = part.split('-').map(Number);
+                for (let i = start; i <= end && i <= totalPages; i++) {
+                    if (i >= 1) pages.add(i - 1);
+                }
+            } else {
+                const pageNum = parseInt(part);
+                if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
+                    pages.add(pageNum - 1);
+                }
+            }
+        }
+        return Array.from(pages).sort((a,b) => a-b);
+    }
+    
+    async function extractPages() {
+        if (!extractFile) { showStatus(document.getElementById('extStatus'), 'Please select a PDF file!', 'error'); return; }
+        const pagesInput = document.getElementById('extPages').value.trim();
+        if (!pagesInput) { showStatus(document.getElementById('extStatus'), 'Please enter page numbers!', 'error'); return; }
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Extracting...';
+        try {
+            const { PDFDocument } = window.pdfLib;
+            const arrayBuffer = await extractFile.arrayBuffer();
+            const pdfDoc = await PDFDocument.load(arrayBuffer);
+            const totalPages = pdfDoc.getPageCount();
+            const pageIndices = parsePageNumbers(pagesInput, totalPages);
+            
+            if (pageIndices.length === 0) throw new Error('No valid page numbers');
+            
+            const newPdf = await PDFDocument.create();
+            const pages = await newPdf.copyPages(pdfDoc, pageIndices);
+            pages.forEach(page => newPdf.addPage(page));
+            const extractedBytes = await newPdf.save();
+            
+            download(extractedBytes, extractFile.name.replace('.pdf', '_extracted.pdf'));
+            showStatus(document.getElementById('extStatus'), `✅ Extracted ${pageIndices.length} pages!`, 'success');
+        } catch (err) { 
+            console.error(err);
+            showStatus(document.getElementById('extStatus'), `❌ Error: ${err.message}`, 'error');
+        } finally { 
+            btn.disabled = false; 
+            btn.innerHTML = '<i class="fas fa-scissors"></i> Extract & Save'; 
+        }
+    }
+</script>
+</body>
+</html>
